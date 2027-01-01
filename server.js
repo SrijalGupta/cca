@@ -20,6 +20,11 @@ function compile() {
 function runCpp(action, id, position, units) {
   compile();
   const safeUnits = Array.isArray(units) ? units : [];
+  if (safeUnits.length > 10000 || safeUnits.some((unit) => !Number.isInteger(Number(unit.id)) || Number(unit.id) <= 0 || Number(unit.id) > 2147483647)) {
+    throw new Error('Unit IDs must be unique positive 32-bit integers.');
+  }
+  if (new Set(safeUnits.map((unit) => Number(unit.id))).size !== safeUnits.length) throw new Error('Unit IDs must be unique.');
+  if (!Number.isInteger(Number(id) || 0) || Number(id) > 2147483647) throw new Error('The requested unit ID is invalid.');
   const input = `${action} ${Number(id) || 0} ${Number(position) || 0} ${safeUnits.length}\n` +
     safeUnits.map((unit) => `${Number(unit.id)} ${unit.active ? 1 : 0}`).join('\n') + '\n';
   const result = spawnSync(exe, [], { input, encoding: 'utf8', timeout: 5000, cwd: ROOT });

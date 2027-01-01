@@ -18,9 +18,10 @@ export default function handler(req, res) {
     const id = Number(body.id) || 0;
     const position = Number(body.position) || 0;
     const units = body.units.map((unit) => ({ id: Number(unit.id), active: unit.active === true }));
-    if (units.some((unit) => !Number.isInteger(unit.id) || unit.id <= 0) || new Set(units.map((unit) => unit.id)).size !== units.length) {
-      return send(res, 400, { error: 'Unit IDs must be unique positive integers.' });
+    if (units.some((unit) => !Number.isInteger(unit.id) || unit.id <= 0 || unit.id > 2147483647) || new Set(units.map((unit) => unit.id)).size !== units.length) {
+      return send(res, 400, { error: 'Unit IDs must be unique positive 32-bit integers.' });
     }
+    if (!Number.isInteger(id) || id < 0 || id > 2147483647) return send(res, 400, { error: 'The requested unit ID is invalid.' });
 
     let message = 'Network state loaded.';
     let found = false;

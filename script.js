@@ -119,7 +119,7 @@ $('addForm').addEventListener('submit', async (event) => {
   const id = Number($('unitId').value);
   const rawPosition = $('unitPosition').value.trim();
   const position = rawPosition ? Number(rawPosition) : 0;
-  if (!Number.isInteger(id) || id <= 0) return setNotice('Enter a positive whole number for the unit ID.', 'error');
+  if (!Number.isInteger(id) || id <= 0 || id > 2147483647) return setNotice('Enter a whole unit ID from 1 to 2,147,483,647.', 'error');
   if (rawPosition && (!Number.isInteger(position) || position < 1 || position > units.length + 1)) return setNotice(`Position must be a whole number from 1 to ${units.length + 1}.`, 'error');
   const result = await operate(rawPosition ? 'insert' : 'add', id, position);
   if (result && !/rejected|positive|must be/i.test(result.message)) { $('unitId').value = ''; $('unitPosition').value = ''; }
@@ -127,7 +127,7 @@ $('addForm').addEventListener('submit', async (event) => {
 $('searchForm').addEventListener('submit', async (event) => {
   event.preventDefault();
   const id = Number($('searchId').value);
-  if (!Number.isInteger(id) || id <= 0) return setNotice('Enter a positive whole number to search.', 'error');
+  if (!Number.isInteger(id) || id <= 0 || id > 2147483647) return setNotice('Enter a whole unit ID from 1 to 2,147,483,647.', 'error');
   const result = await operate('search', id);
   if (result) { record(result.message, 'search'); setNotice(result.message, result.found ? 'success' : 'error'); }
 });
@@ -158,7 +158,7 @@ $('loadFile').addEventListener('change', async (event) => {
     const ids = new Set();
     const imported = payload.units.map((unit) => {
       const id = Number(unit.id);
-      if (!Number.isInteger(id) || id <= 0 || ids.has(id) || typeof unit.active !== 'boolean') throw new Error('The file has invalid or duplicate unit data.');
+      if (!Number.isInteger(id) || id <= 0 || id > 2147483647 || ids.has(id) || typeof unit.active !== 'boolean') throw new Error('The file has invalid or duplicate unit data.');
       ids.add(id); return { id, active: unit.active };
     });
     previous = units;

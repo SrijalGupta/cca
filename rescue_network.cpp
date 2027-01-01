@@ -43,6 +43,9 @@ bool deleteRescueUnit(Network& net, int id) {
     Node* current = net.head;
     while (current && current->unitID != id) { previous = current; current = current->next; }
     if (!current) return false;
+    // Remove every relay reference before freeing a node that could be in the
+    // operational chain. This keeps the secondary linked view free of dangling pointers.
+    for (Node* p = net.head; p; p = p->next) p->relayNext = nullptr;
     if (previous) previous->next = current->next; else net.head = current->next;
     delete current;
     net.relayHead = nullptr;
@@ -84,8 +87,13 @@ void freeMemory(Network& net) {
 
 int main() {
     string action;
-    int target = 0, position = 0, count = 0;
-    if (!(cin >> action >> target >> position >> count) || count < 0 || count > 10000) return 1;
+    long long rawTarget = 0, rawPosition = 0;
+    int count = 0;
+    if (!(cin >> action >> rawTarget >> rawPosition >> count) || count < 0 || count > 10000) return 1;
+    const bool targetOutOfRange = rawTarget < 0 || rawTarget > 2147483647LL;
+    const bool positionOutOfRange = rawPosition < 0 || rawPosition > 2147483647LL;
+    const int target = targetOutOfRange ? 0 : static_cast<int>(rawTarget);
+    const int position = positionOutOfRange ? 0 : static_cast<int>(rawPosition);
     Network net;
     for (int i = 0; i < count; ++i) {
         int id, active;
@@ -99,13 +107,15 @@ int main() {
     bool found = false, foundActive = false;
     if (action == "init") { rebuildRelayPath(net); message = "Network ready."; }
     else if (action == "add") {
-        if (target <= 0) message = "Enter a positive unit ID.";
+        if (targetOutOfRange) message = "Unit ID exceeds the supported range.";
+        else if (target <= 0) message = "Enter a positive unit ID.";
         else if (searchUnit(net, target)) message = "Duplicate unit ID. Addition rejected.";
         else if (addRescueUnit(net, target)) message = "Rescue Unit " + to_string(target) + " added successfully.";
     } else if (action == "insert") {
-        if (target <= 0) message = "Enter a positive unit ID.";
+        if (targetOutOfRange) message = "Unit ID exceeds the supported range.";
+        else if (target <= 0) message = "Enter a positive unit ID.";
         else if (searchUnit(net, target)) message = "Duplicate unit ID. Insertion rejected.";
-        else if (position < 1 || position > count + 1) message = "Position must be between 1 and " + to_string(count + 1) + ".";
+        else if (positionOutOfRange || position < 1 || position > count + 1) message = "Position must be between 1 and " + to_string(count + 1) + ".";
         else if (insertRescueUnit(net, target, position)) message = "Rescue Unit " + to_string(target) + " inserted at position " + to_string(position) + ".";
     } else if (action == "delete") {
         if (deleteRescueUnit(net, target)) message = "Rescue Unit " + to_string(target) + " deleted.";
