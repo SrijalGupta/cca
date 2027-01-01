@@ -1,54 +1,80 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RescueLink | Network Management</title>
-  <link rel="stylesheet" href="style.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7fb">
+  <title>RescueLink | Network Operations</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <aside class="sidebar">
-    <div class="brand"><div class="brand-mark">R</div><div><strong>RescueLink</strong><small>NETWORK CONTROL</small></div></div>
+    <a class="brand" href="#overview"><span class="brand-mark">R</span><span><b>RescueLink</b><small>NETWORK OPERATIONS</small></span></a>
     <div class="nav-label">WORKSPACE</div>
-    <a class="nav active" href="#overview">▦ <span>Overview</span></a>
-    <a class="nav" href="#network">⌘ <span>Network topology</span></a>
-    <a class="nav" href="#units">▤ <span>Rescue units</span></a>
-    <a class="nav" href="#activity">◷ <span>Activity log</span></a>
-    <div class="sidebar-bottom"><div class="live-dot"></div><span>Simulation environment</span></div>
+    <nav>
+      <a class="nav active" href="#overview"><span>▦</span>Overview</a>
+      <a class="nav" href="#network"><span>⌘</span>Network topology</a>
+      <a class="nav" href="#units"><span>◉</span>Unit management</a>
+      <a class="nav" href="#failures"><span>⚠</span>Failure management</a>
+      <a class="nav" href="#history"><span>◷</span>Activity history</a>
+      <a class="nav" href="#statistics"><span>▤</span>Statistics</a>
+    </nav>
+    <div class="sidebar-bottom"><i class="live-dot"></i><span>Rescue network simulation</span></div>
   </aside>
 
   <main class="main">
     <header class="topbar">
-      <div><div class="eyebrow">EMERGENCY COMMUNICATION SYSTEM</div><h1>Network overview</h1><p>Monitor rescue units and maintain communication links.</p></div>
-      <div class="top-right"><span class="status-pill"><i></i><span id="overallStatus">All systems operational</span></span><div class="avatar">RC</div></div>
+      <div><div class="eyebrow">EMERGENCY COMMUNICATION SYSTEM</div><h1>Network operations</h1><p>Manage rescue units, inspect connectivity and restore relay paths.</p></div>
+      <div class="top-actions"><span id="overallStatus" class="status-pill"><i></i>Connecting…</span><button id="saveBtn" class="button secondary" type="button">Save network</button><button id="loadBtn" class="button secondary" type="button">Load network</button><input id="loadFile" type="file" accept="application/json,.json" hidden></div>
     </header>
 
-    <section id="overview" class="stats">
-      <article class="stat-card"><div class="stat-head">TOTAL RESCUE UNITS <span>▤</span></div><div class="stat-number" id="totalCount">5</div><div class="stat-foot">Registered in network</div></article>
-      <article class="stat-card"><div class="stat-head">ACTIVE UNITS <span class="green">●</span></div><div class="stat-number" id="activeCount">5</div><div class="stat-foot">Currently operational</div></article>
-      <article class="stat-card"><div class="stat-head">FAILED UNITS <span class="red">●</span></div><div class="stat-number" id="failedCount">0</div><div class="stat-foot">Require attention</div></article>
-      <article class="stat-card"><div class="stat-head">BROKEN LINKS <span>⌁</span></div><div class="stat-number" id="brokenCount">0</div><div class="stat-foot">Adjacent original links affected</div></article>
+    <section id="overview" class="stats-grid" aria-label="Network overview">
+      <article class="stat-card"><div class="stat-head">TOTAL UNITS <span>◎</span></div><strong id="totalCount">—</strong><small>Registered in network</small></article>
+      <article class="stat-card"><div class="stat-head">ACTIVE UNITS <span class="green-text">●</span></div><strong id="activeCount">—</strong><small>Currently operational</small></article>
+      <article class="stat-card"><div class="stat-head">FAILED UNITS <span class="red-text">●</span></div><strong id="failedCount">—</strong><small>Require attention</small></article>
+      <article class="stat-card"><div class="stat-head">BROKEN LINKS <span>⌁</span></div><strong id="brokenCount">—</strong><small>Original links affected</small></article>
     </section>
 
     <section id="network" class="panel network-panel">
-      <div class="section-heading"><div><div class="eyebrow">LIVE NETWORK</div><h2>Rescue unit topology</h2><p>Original deployment order and current relay route.</p></div><span class="legend"><i class="legend-active"></i> Active <i class="legend-failed"></i> Failed</span></div>
-      <div class="network-canvas" id="networkCanvas"></div>
-      <div class="route-box"><div><strong>Operational communication path</strong><small>Failed units are bypassed in the active relay route.</small></div><div id="routePath" class="route-path"></div><button id="restoreBtn" class="primary" type="button">Restore communication</button></div>
+      <div class="section-heading"><div><div class="eyebrow">LIVE NETWORK</div><h2>Rescue unit topology</h2><p>Original deployment and rebuilt operational relay path.</p></div><div class="legend"><span><i class="legend-active"></i>Active</span><span><i class="legend-failed"></i>Failed</span><span><i class="legend-bypass"></i>Bypass</span></div></div>
+      <div class="topology-lane"><div class="lane-label"><b>Original connections</b><small>Deployment order</small></div><div id="networkCanvas" class="network-canvas"></div></div>
+      <div class="topology-lane relay-lane"><div class="lane-label"><b>Operational route</b><small id="routeStatus">Waiting for network</small></div><div id="routeCanvas" class="network-canvas route-canvas"></div></div>
+      <div class="network-footer"><div><b id="routeTitle">Operational communication path</b><small id="routeHint">Failed units are bypassed after a restore.</small></div><button id="restoreBtn" class="button primary" type="button">Restore communication</button></div>
     </section>
 
-    <section class="lower-grid">
+    <div class="content-grid">
       <section id="units" class="panel">
-        <div class="section-heading compact"><div><div class="eyebrow">UNIT MANAGEMENT</div><h2>Rescue units</h2></div><span class="count-label" id="unitCountLabel">5 units</span></div>
-        <form id="addForm" class="add-form"><label for="unitId">Add a rescue unit</label><div class="input-row"><input id="unitId" type="number" min="1" placeholder="Enter unit ID (e.g. 106)" required/><button class="primary" type="submit">＋ Add unit</button></div></form>
-        <div id="unitList" class="unit-list"></div>
+        <div class="section-heading"><div><div class="eyebrow">UNIT MANAGEMENT</div><h2>Rescue units</h2></div><span id="unitCountLabel" class="count-label">0 units</span></div>
+        <form id="addForm" class="form-card"><h3>Add or insert a unit</h3><div class="form-grid"><label>Unit ID<input id="unitId" type="number" min="1" step="1" placeholder="e.g. 106" required></label><label>Position <span class="optional">optional</span><input id="unitPosition" type="number" min="1" step="1" placeholder="End of network"></label></div><button class="button primary" type="submit">Add unit</button><p class="form-help">Leave position blank to append. Position starts at 1.</p></form>
+        <form id="searchForm" class="search-form"><label for="searchId">Search by unit ID</label><div class="inline-fields"><input id="searchId" type="number" min="1" step="1" placeholder="Enter unit ID" required><button class="button secondary" type="submit">Search unit</button></div></form>
+        <div class="list-heading"><span>REGISTERED UNITS</span><span>STATUS / ACTION</span></div><div id="unitList" class="unit-list"></div>
       </section>
-      <section id="activity" class="panel">
-        <div class="section-heading compact"><div><div class="eyebrow">SYSTEM EVENTS</div><h2>Recent activity</h2></div><button id="resetBtn" class="text-button">Reset demo</button></div>
-        <div id="notice" class="notice success">Network initialized. All rescue units are connected.</div>
+
+      <div class="right-column">
+        <section id="failures" class="panel">
+          <div class="section-heading"><div><div class="eyebrow">FAILURE MANAGEMENT</div><h2>Network health</h2></div><span id="healthBadge" class="health-badge">Healthy</span></div>
+          <div id="notice" class="notice info" role="status">Loading network…</div>
+          <div class="failure-summary"><div><span>Failed units</span><b id="failedSummary">None</b></div><div><span>Broken original links</span><b id="brokenSummary">0</b></div></div>
+          <button id="restoreBtnSecondary" class="button secondary full-button" type="button">Rebuild operational path</button>
+        </section>
+        <section id="statistics" class="panel statistics-panel">
+          <div class="section-heading"><div><div class="eyebrow">NETWORK STATISTICS</div><h2>Recovery status</h2></div></div>
+          <div class="recovery-row"><div><span>Network recovery</span><b id="recoveryPercent">—</b></div><div class="progress-track"><span id="recoveryBar"></span></div></div>
+          <div class="metric-row"><span>Bypass connections</span><b id="bypassCount">0</b></div>
+          <div class="metric-row"><span>Operational path</span><b id="pathStatus">—</b></div>
+          <div class="metric-row"><span>Active relays</span><b id="relayCount">—</b></div>
+        </section>
+      </div>
+
+      <section id="history" class="panel history-panel">
+        <div class="section-heading"><div><div class="eyebrow">AUDIT TRAIL</div><h2>Activity history</h2><p>Latest network operations appear first.</p></div><div><button id="resetDemoBtn" class="button text-button" type="button">Reset demo</button><button id="clearHistoryBtn" class="button text-button" type="button">Clear history</button></div></div>
         <div id="activityList" class="activity-list"></div>
       </section>
-    </section>
-    <footer>RescueLink prototype · Educational simulation for linked-list failure detection and recovery</footer>
+    </div>
+    <footer>RescueLink · Linked-list network recovery prototype · Local C++17 engine</footer>
   </main>
   <script src="script.js"></script>
 </body>
